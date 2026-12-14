@@ -96,3 +96,35 @@ errors and velocities in tick order. No hardware is involved.
 Pass `--config options.json` with e.g. `{"noise_m": 0.01, "limit_mps": 1.2}`
 to set observation standard deviation (0–1 m) and speed limit (0.01–10 m/s).
 The example values are the defaults.
+
+## Native planar tracking
+
+Source builds require a C++20 compiler. The wheel includes the standalone
+[header](src/control_lab/include/control_lab/planar_controller.hpp) and the
+pybind11 extension. Import `PlanarController` from `control_lab.native`, or
+use `control_lab::PlanarController` directly in C++ with the package's
+`include` directory. Construct one controller per simulated episode with
+`(method, hz)`. Call `step(position, target, speed_cap)` with XY pairs in
+metres and a positive speed cap in m/s. It returns an XY velocity pair.
+Use `reset()` to clear both axes. Frequency and inputs must be finite, and
+frequency must be positive.
+
+The five navigation presets share a 2 m/s per-axis limit followed by joint
+speed scaling. `baseline` and `gentle` use gains 2.8 and 1.2. `pid` uses
+gains (2.8, 0.06, 0.025). `lqr` uses 30 steps and `mpc` uses 12 copies of
+the current target. Both use q = 1 and r = 0.1. The caller owns all stop
+overrides, including resetting PID on a hold. These presets model simulated
+tracking only and leave the Python controller APIs unchanged.
+
+Run the standalone C++ test and the [paired benchmark](examples/benchmark_native.py)
+from the checkout. The benchmark reports median microseconds per call over
+five batches of 1,000 identical seeded frames at 30 Hz, excluding construction.
+It measures the tracking call including binding overhead, without simulation,
+sensing or scheduling.
+
+```sh
+mkdir -p reports
+c++ -std=c++20 -ffp-contract=off -Isrc/control_lab/include tests/planar.cpp -o reports/planar
+reports/planar
+uv run --locked examples/benchmark_native.py
+```

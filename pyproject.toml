@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=74", "pybind11==3.0.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -20,9 +20,18 @@ target-version = "py314"
 select = ["E4", "E7", "E9", "F", "I", "ANN"]
 
 [tool.pyrefly]
-project-includes = ["src", "tests"]
-search-path = ["src"]
+project-includes = ["src", "tests", "examples/benchmark_native.py"]
+search-path = ["src", "examples"]
 python-version = "3.14"
 
 [project.scripts]
 control-lab = "control_lab.methods:main"
+
+[tool.setuptools.package-data]
+control_lab = ["include/control_lab/*.hpp", "*.pyi"]
+
+[tool.uv]
+cache-keys = [{file = "pyproject.toml"}, {file = "setup.py"}, {file = "src/*.cpp"}, {file = "src/control_lab/include/control_lab/*.hpp"}]
+
+[tool.pytest.ini_options]
+pythonpath = ["examples"]
