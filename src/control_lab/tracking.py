@@ -5,6 +5,13 @@ from dataclasses import dataclass, field
 from math import isfinite, sqrt
 
 
+def proportional(error: float, gain: float, limit: float) -> float:
+    """Proportional feedback with symmetric saturation."""
+    if not all(map(isfinite, (error, gain, limit))) or gain < 0 or limit <= 0:
+        raise ValueError("Invalid controller input")
+    return min(limit, max(-limit, error * gain))
+
+
 def _clip(value: float, limit: float) -> float:
     if not isfinite(value):
         raise ValueError("Nonfinite controller output")
