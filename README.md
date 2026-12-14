@@ -27,16 +27,10 @@ All three controllers return a bounded velocity for one simulated axis.
 The model is `x[k+1] = x[k] + dt * u[k]` with metres, seconds and metres
 per second. Keep one PID instance per axis and reset at episode boundaries.
 
-```python
-from control_lab import PID, lqr, mpc
+[View the example](examples/guide/feedback.py)
 
-pid = PID(kp=2, ki=0.1, kd=0.05, limit=1)
-x = 0.0
-for step in range(90):
-    v = pid.step(1 - x, 1 / 30)
-    x += v / 30
-pid.reset()
-print(lqr(1 - x, 1 / 30, 1), mpc(x, [1.0] * 30, 1 / 30, 1))
+```sh
+uv run --locked examples/guide/feedback.py
 ```
 
 PID uses target minus position, backward differences and integral clamping
@@ -59,17 +53,10 @@ distance to that target. The tracker turns in place for targets behind the
 axle, caps yaw rate at 2 rad/s and slows near the endpoint. Completion tests
 position within 0.04 m, without imposing a terminal heading.
 
-```python
-from control_lab.drive import DifferentialDrive, Pose, PurePursuit
+[View the example](examples/guide/drive_path.py)
 
-tracker = PurePursuit([(0, 0), (5, 0)])
-drive = DifferentialDrive(track_m=0.4, wheel_limit_mps=1.2)
-pose = Pose(0, 0.15, 0.2)
-for tick in range(451):
-    cmd = tracker.step(pose)  # Ideal, noiseless pose feedback
-    if cmd.complete:
-        break
-    pose = drive.advance(pose, cmd.speed_mps, cmd.yaw_rate, 1 / 30)
+```sh
+uv run --locked examples/guide/drive_path.py
 ```
 
 The simulation scales both wheel tread speeds together on saturation, then
