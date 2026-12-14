@@ -1,1 +1,1 @@
-include examples/benchmark_native.py tests/planar.cpp
+include examples/benchmark_native.py tests/planar.cpp tests/actor.cpp

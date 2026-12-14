@@ -26,3 +26,5 @@ jobs:
         run: |
           c++ -std=c++20 -ffp-contract=off -Isrc/control_lab/include tests/planar.cpp -o "$RUNNER_TEMP/planar"
           "$RUNNER_TEMP/planar"
+          c++ -std=c++20 -ffp-contract=off -Isrc/control_lab/include tests/actor.cpp -o "$RUNNER_TEMP/actor"
+          "$RUNNER_TEMP/actor"

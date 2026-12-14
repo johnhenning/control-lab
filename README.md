@@ -128,3 +128,12 @@ c++ -std=c++20 -ffp-contract=off -Isrc/control_lab/include tests/planar.cpp -o r
 reports/planar
 uv run --locked examples/benchmark_native.py
 ```
+
+## Humanoid-v5 actors
+
+Use `control_lab/actor.hpp` from the package include directory to run
+deterministic TQC or PPO inference on 348 simulator observations. The
+caller verifies the checkpoint digest and supplies C-order tensors.
+`Actor::action` returns 17 bounded controls for one simulation step.
+TQC includes the frozen training observation statistics. No weights
+are included. Studio keeps the NumPy reference in robotics-lab.
