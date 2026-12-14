@@ -48,3 +48,42 @@ It uses accelerated projected gradients with a 1,000-iteration limit and
 raises RuntimeError on nonconvergence. Recompute after each simulation tick.
 Separate per-axis limits do not enforce a combined speed cap. These examples
 omit actuator dynamics, physical hardware interfaces and obstacle constraints.
+
+## Differential-drive simulation
+
+Use a fixed XY frame in metres. Pose is the axle midpoint and yaw in radians,
+counterclockwise from +X. The tracker takes the current estimated pose and an
+open polyline. It projects onto the nearest segment and interpolates a target
+0.4 m farther along the path. The pure pursuit curvature uses the actual
+distance to that target. The tracker turns in place for targets behind the
+axle, caps yaw rate at 2 rad/s and slows near the endpoint. Completion tests
+position within 0.04 m, without imposing a terminal heading.
+
+```python
+from control_lab.drive import DifferentialDrive, Pose, PurePursuit
+
+tracker = PurePursuit([(0, 0), (5, 0)])
+drive = DifferentialDrive(track_m=0.4, wheel_limit_mps=1.2)
+pose = Pose(0, 0.15, 0.2)
+for tick in range(451):
+    cmd = tracker.step(pose)  # Ideal, noiseless pose feedback
+    if cmd.complete:
+        break
+    pose = drive.advance(pose, cmd.speed_mps, cmd.yaw_rate, 1 / 30)
+```
+
+The simulation scales both wheel tread speeds together on saturation, then
+integrates a constant body twist exactly over the step. It ignores acceleration,
+slip, obstacles and latency. Nearest-segment projection can jump between nearby
+branches, so avoid self-intersections and tight switchbacks.
+
+Run `uv run --no-sync pytest -q tests/test_drive.py` to verify two deterministic
+30 Hz simulations starting from the pose above. Cross-track RMS includes each
+sample from reset through completion and uses distance to the nearest polyline
+segment. The curve uses 64 chords of a quarter circle of radius 2 m centred at
+(0, 2), starting along +X. These are ideal kinematic tracking checks.
+
+| Path | Completion tick | Simulated time | Cross-track RMS | Endpoint error |
+|---|---:|---:|---:|---:|
+| Straight, 5 m | 207 | 6.900 s | 42.99 mm | 38.61 mm |
+| Quarter circle | 136 | 4.533 s | 51.11 mm | 38.29 mm |
