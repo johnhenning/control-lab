@@ -2,9 +2,12 @@
 
 Feedback control and simulation-based controller evaluation.
 
-## Initial scope
+## Controller modules
 
-Use a scalar proportional controller with symmetric saturation for simulated plants. The caller defines consistent units and a positive limit. Hardware drivers and balance control are outside this initial scope.
+`control_lab.tracking` owns scalar feedback. Import `proportional`, `PID`, `lqr` and `mpc`
+from `control_lab`. Proportional feedback uses a nonnegative gain and a positive
+symmetric limit. `control_lab.drive` owns planar path tracking and simulated wheel
+kinematics. Neither module issues hardware commands.
 
 ## Development
 
@@ -23,7 +26,7 @@ the stack. Keep the package usable without sibling checkouts. Research use only.
 
 ## Simulated tracking
 
-All three controllers return a bounded velocity for one simulated axis.
+PID, LQR and MPC return a bounded velocity for one simulated axis.
 The model is `x[k+1] = x[k] + dt * u[k]` with metres, seconds and metres
 per second. Keep one PID instance per axis and reset at episode boundaries.
 

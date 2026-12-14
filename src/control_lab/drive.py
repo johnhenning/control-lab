@@ -3,6 +3,7 @@
 from bisect import bisect_right
 from collections.abc import Iterable
 from dataclasses import dataclass
+from itertools import pairwise
 from math import atan2, cos, dist, hypot, isfinite, pi, sin
 
 Point = tuple[float, float]
@@ -85,7 +86,7 @@ class PurePursuit:
         if len(self._path) < 2 or not all(isfinite(x) and isfinite(y) for x, y in self._path):
             raise ValueError("Expected at least two finite waypoints")
         self._length = [0.0]
-        for a, b in zip(self._path, self._path[1:]):
+        for a, b in pairwise(self._path):
             s = self._length[-1] + dist(a, b)
             if not isfinite(s) or s <= self._length[-1]:
                 raise ValueError("Waypoints must have distinct consecutive positions")
@@ -98,7 +99,7 @@ class PurePursuit:
     def _nearest(self, pose: Pose) -> tuple[float, float]:
         best = float("inf")
         along = 0.0
-        for i, ((x, y), (u, v)) in enumerate(zip(self._path, self._path[1:])):
+        for i, ((x, y), (u, v)) in enumerate(pairwise(self._path)):
             dx, dy = u - x, v - y
             length = self._length[i + 1] - self._length[i]
             offset = ((pose.x - x) * dx + (pose.y - y) * dy) / length
