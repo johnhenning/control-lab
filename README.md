@@ -77,3 +77,22 @@ segment. The curve uses 64 chords of a quarter circle of radius 2 m centred at
 |---|---:|---:|---:|---:|
 | Straight, 5 m | 207 | 6.900 s | 42.99 mm | 38.61 mm |
 | Quarter circle | 136 | 4.533 s | 51.11 mm | 38.29 mm |
+
+## Compare simulated controllers
+
+```sh
+uv run --locked control-lab methods
+uv run --locked control-lab compare --methods pid lqr mpc --seed 17
+```
+
+Each controller starts at zero and tracks `sin(1.4 t)` metres for six seconds
+at 30 Hz. The seed fixes additive Gaussian position noise for every method.
+PID and LQR see the next target. MPC previews 15 future targets. LQR uses the
+same horizon with a constant target. Both use q = 1 and r = 0.1.
+Errors use true position after each simulated step. Compare tracking RMS,
+peak error, RMS speed and saturation counts together. Results include signed
+errors and velocities in tick order. No hardware is involved.
+
+Pass `--config options.json` with e.g. `{"noise_m": 0.01, "limit_mps": 1.2}`
+to set observation standard deviation (0–1 m) and speed limit (0.01–10 m/s).
+The example values are the defaults.
